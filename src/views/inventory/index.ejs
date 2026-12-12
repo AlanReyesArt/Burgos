@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario y Stock - Burgos &amp; Gutiérrez S.A.C.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <%- include('../partials/sidebar', { active: 'inventory', user }) %>
+
+      <main class="col-md-10 ms-sm-auto p-0">
+        <header class="app-topbar">
+          <div>
+            <h1 class="h5 fw-bold mb-0">Control de Inventario y Catálogo</h1>
+            <span class="text-muted small">Gestión de existencias, precios duales y movimientos de almacén</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/reports/inventory/excel" class="btn btn-sm btn-outline-success fw-semibold">
+              <i class="bi bi-file-earmark-excel me-1"></i> Exportar Excel
+            </a>
+            <button class="btn btn-sm btn-primary-corp fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMovimiento">
+              <i class="bi bi-plus-lg me-1"></i> Registrar movimiento
+            </button>
+          </div>
+        </header>
+
+        <div class="app-content">
+          <% const lowItems = products.filter(p => p.stock_actual <= p.stock_minimo); %>
+          <% if (lowItems.length > 0) { %>
+            <div class="alert alert-danger border-0 py-2 px-3 d-flex align-items-center mb-3 small">
+              <i class="bi bi-exclamation-circle-fill me-2"></i>
+              <span><strong>Reposición requerida:</strong> Hay <strong><%= lowItems.length %></strong> producto(s) por debajo del stock mínimo.</span>
+            </div>
+          <% } %>
+
+          <div class="panel-card">
+            <div class="p-3 border-bottom bg-white rounded-top">
+              <form method="GET" action="/inventory" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                  <input type="text" name="search" class="form-control form-control-sm" value="<%= search %>" placeholder="Buscar por código o nombre del producto...">
+                </div>
+                <div class="col-auto">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-search me-1"></i> Buscar</button>
+                  <% if (search) { %>
+                    <a href="/inventory" class="btn btn-sm btn-link text-decoration-none">Limpiar</a>
+                  <% } %>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Mín.</th>
+                    <th class="text-end">P. Minorista</th>
+                    <th class="text-end">P. Mayorista</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-end">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% products.forEach(p => { const bajo = p.stock_actual <= p.stock_minimo; %>
+                    <tr class="<%= bajo ? 'row-low-stock' : '' %>">
+                      <td class="font-monospace small text-muted"><%= p.codigo %></td>
+                      <td class="fw-medium"><%= p.nombre %></td>
+                      <td class="text-muted small"><%= p.nombre_categoria %></td>
+                      <td class="text-end fw-semibold <%= bajo ? 'text-danger' : '' %>">
+                        <%= p.stock_actual %> <span class="text-muted fw-normal small"><%= p.unidad_medida %></span>
+                      </td>
+                      <td class="text-end text-muted"><%= p.stock_minimo %></td>
+                      <td class="text-end">S/ <%= parseFloat(p.precio_minorista).toFixed(2) %></td>
+                      <td class="text-end fw-semibold">S/ <%= parseFloat(p.precio_mayorista).toFixed(2) %></td>
+                      <td class="text-center">
+                        <% if (bajo) { %>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Stock bajo</span>
+                        <% } else { %>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle">Normal</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="abrirMovimiento(<%= p.id_producto %>)">
+                          Mover
+                        </button>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Movimiento -->
+  <div class="modal fade" id="modalMovimiento" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold">Registrar Movimiento de Almacén</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formMovimiento">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Producto</label>
+              <select id="movProducto" class="form-select form-select-sm" required>
+                <% products.forEach(p => { %>
+                  <option value="<%= p.id_producto %>"><%= p.codigo %> - <%= p.nombre %> (Stock: <%= p.stock_actual %>)</option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label small fw-semibold">Tipo de movimiento</label>
+                <select id="movTipo" class="form-select form-select-sm">
+                  <option value="ENTRADA">ENTRADA (+)</option>
+                  <option value="SALIDA">SALIDA (-)</option>
+                  <option value="AJUSTE">AJUSTE (=)</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small fw-semibold">Cantidad</label>
+                <input type="number" id="movCantidad" class="form-control form-control-sm" min="1" value="5" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Motivo</label>
+              <input type="text" id="movMotivo" class="form-control form-control-sm" value="Reposición de almacén" required>
+            </div>
+            <div id="movError" class="alert alert-danger d-none py-2 small mt-2 mb-0"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-sm btn-primary-corp fw-semibold">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function abrirMovimiento(id) {
+      document.getElementById('movProducto').value = id;
+      new bootstrap.Modal(document.getElementById('modalMovimiento')).show();
+    }
+
+    document.getElementById('formMovimiento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('movError');
+      errBox.classList.add('d-none');
+
+      const res = await fetch('/api/inventory/movement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          id_producto: document.getElementById('movProducto').value,
+          tipo: document.getElementById('movTipo').value,
+          cantidad: document.getElementById('movCantidad').value,
+          motivo: document.getElementById('movMotivo').value
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        errBox.textContent = data.message;
+        errBox.classList.remove('d-none');
+      } else {
+        window.location.reload();
+      }
+    });
+  </script>
+</body>
+</html>

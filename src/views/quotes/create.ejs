@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizaciones - Burgos &amp; Gutiérrez S.A.C.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <%- include('../partials/sidebar', { active: 'quotes', user }) %>
+
+      <main class="col-md-10 ms-sm-auto p-0">
+        <header class="app-topbar">
+          <div>
+            <h1 class="h5 fw-bold mb-0">Emisión de Cotizaciones</h1>
+            <span class="text-muted small">Tarificación diferenciada Mayorista / Minorista e IGV (18%)</span>
+          </div>
+          <span class="badge bg-light text-dark border">IGV Aplicado: 18%</span>
+        </header>
+
+        <div class="app-content">
+          <div class="row g-3">
+            <!-- Columna izquierda: Datos y Tabla -->
+            <div class="col-lg-8">
+              <div class="panel-card p-3 mb-3">
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-7">
+                    <label class="form-label small fw-semibold">Cliente</label>
+                    <select class="form-select form-select-sm" id="selectCliente" onchange="cambiarCliente()">
+                      <% clients.forEach(c => { %>
+                        <option value="<%= c.id_cliente %>" data-tipo="<%= c.tipo_cliente %>">
+                          <%= c.razon_social %> (<%= c.tipo_documento %>: <%= c.numero_documento %>) - <%= c.tipo_cliente %>
+                        </option>
+                      <% }) %>
+                    </select>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Régimen tarifario</label>
+                    <div class="btn-group btn-group-sm w-100">
+                      <input type="radio" class="btn-check" name="tarifa" id="tarifaMayorista" value="MAYORISTA" checked onchange="recalcular()">
+                      <label class="btn btn-outline-primary fw-semibold" for="tarifaMayorista">Mayorista</label>
+                      <input type="radio" class="btn-check" name="tarifa" id="tarifaMinorista" value="MINORISTA" onchange="recalcular()">
+                      <label class="btn btn-outline-secondary fw-semibold" for="tarifaMinorista">Minorista</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card p-3 mb-3">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-8">
+                    <label class="form-label small fw-semibold">Agregar producto</label>
+                    <select class="form-select form-select-sm" id="selectProducto">
+                      <% products.forEach(p => { %>
+                        <option value="<%= p.id_producto %>"
+                          data-codigo="<%= p.codigo %>"
+                          data-nombre="<%= p.nombre %>"
+                          data-minorista="<%= p.precio_minorista %>"
+                          data-mayorista="<%= p.precio_mayorista %>">
+                          [<%= p.codigo %>] <%= p.nombre %> — May: S/<%= parseFloat(p.precio_mayorista).toFixed(2) %> | Min: S/<%= parseFloat(p.precio_minorista).toFixed(2) %>
+                        </option>
+                      <% }) %>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Cantidad</label>
+                    <input type="number" id="inputCant" class="form-control form-control-sm" value="2" min="1">
+                  </div>
+                  <div class="col-md-2">
+                    <button class="btn btn-sm btn-primary-corp w-100 fw-semibold" onclick="agregarItem()">Agregar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="table-responsive">
+                  <table class="table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th style="width:85px" class="text-center">Cant.</th>
+                        <th class="text-end">P. Unitario</th>
+                        <th class="text-end">Subtotal</th>
+                        <th style="width:45px"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyItems"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Totales e historial -->
+            <div class="col-lg-4">
+              <div class="panel-card p-3 mb-3">
+                <h6 class="fw-bold pb-2 border-bottom mb-3">Resumen económico</h6>
+                <div class="d-flex justify-content-between small mb-2">
+                  <span class="text-muted">Subtotal base</span>
+                  <span class="fw-semibold" id="lblSubtotal">S/ 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                  <span class="text-muted">I.G.V. (18%)</span>
+                  <span class="fw-semibold" id="lblIgv">S/ 0.00</span>
+                </div>
+                <div class="d-flex justify-content-between pt-2 border-top mb-3">
+                  <span class="fw-bold">TOTAL GENERAL</span>
+                  <span class="fs-5 fw-bold text-primary" id="lblTotal">S/ 0.00</span>
+                </div>
+
+                <div id="quoteMsg" class="alert d-none small py-2 mb-2"></div>
+
+                <div class="d-grid gap-2">
+                  <button class="btn btn-primary-corp fw-semibold" onclick="guardarCotizacion()">
+                    <i class="bi bi-check2-circle me-1"></i> Guardar cotización
+                  </button>
+                  <a id="btnDescargarPdf" href="#" target="_blank" class="btn btn-outline-danger fw-semibold d-none">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Descargar PDF generado
+                  </a>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="px-3 py-2 border-bottom bg-light fw-semibold small text-muted">
+                  Últimas cotizaciones emitidas
+                </div>
+                <ul class="list-group list-group-flush small">
+                  <% recentQuotes.forEach(q => { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                      <div class="me-2 text-truncate">
+                        <div class="fw-semibold"><%= q.codigo_cotizacion %></div>
+                        <div class="text-muted text-truncate" style="max-width: 200px;"><%= q.razon_social %> · S/ <%= parseFloat(q.total).toFixed(2) %></div>
+                      </div>
+                      <a href="/quotes/<%= q.id_cotizacion %>/pdf" class="btn btn-sm btn-outline-danger py-0 px-2">PDF</a>
+                    </li>
+                  <% }) %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let items = [];
+
+    function getTarifa() {
+      return document.getElementById('tarifaMayorista').checked ? 'MAYORISTA' : 'MINORISTA';
+    }
+
+    function cambiarCliente() {
+      const sel = document.getElementById('selectCliente');
+      const tipo = sel.options[sel.selectedIndex].dataset.tipo;
+      document.getElementById(tipo === 'MAYORISTA' ? 'tarifaMayorista' : 'tarifaMinorista').checked = true;
+      recalcular();
+    }
+
+    function agregarItem() {
+      const sel = document.getElementById('selectProducto');
+      const opt = sel.options[sel.selectedIndex];
+      const cant = parseInt(document.getElementById('inputCant').value) || 1;
+      const id = parseInt(opt.value);
+
+      const existente = items.find(i => i.id_producto === id);
+      if (existente) {
+        existente.cantidad += cant;
+      } else {
+        items.push({
+          id_producto: id,
+          codigo: opt.dataset.codigo,
+          nombre: opt.dataset.nombre,
+          precio_minorista: parseFloat(opt.dataset.minorista),
+          precio_mayorista: parseFloat(opt.dataset.mayorista),
+          cantidad: cant
+        });
+      }
+      recalcular();
+    }
+
+    function eliminarItem(idx) {
+      items.splice(idx, 1);
+      recalcular();
+    }
+
+    function recalcular() {
+      const tarifa = getTarifa();
+      const tbody = document.getElementById('tbodyItems');
+      tbody.innerHTML = '';
+      let total = 0;
+
+      items.forEach((it, idx) => {
+        const precio = tarifa === 'MAYORISTA' ? it.precio_mayorista : it.precio_minorista;
+        const sub = precio * it.cantidad;
+        total += sub;
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="font-monospace small text-muted">${it.codigo}</td>
+            <td class="fw-medium">${it.nombre}</td>
+            <td><input type="number" class="form-control form-control-sm text-center" value="${it.cantidad}" min="1" onchange="items[${idx}].cantidad=parseInt(this.value)||1; recalcular()"></td>
+            <td class="text-end">S/ ${precio.toFixed(2)}</td>
+            <td class="text-end fw-semibold">S/ ${sub.toFixed(2)}</td>
+            <td class="text-end"><button class="btn btn-sm btn-link text-danger p-0" onclick="eliminarItem(${idx})"><i class="bi bi-trash"></i></button></td>
+          </tr>
+        `;
+      });
+
+      const subBase = total / 1.18;
+      const igv = total - subBase;
+      document.getElementById('lblSubtotal').textContent = 'S/ ' + subBase.toFixed(2);
+      document.getElementById('lblIgv').textContent = 'S/ ' + igv.toFixed(2);
+      document.getElementById('lblTotal').textContent = 'S/ ' + total.toFixed(2);
+    }
+
+    async function guardarCotizacion() {
+      const msg = document.getElementById('quoteMsg');
+      msg.classList.add('d-none');
+      if (items.length === 0) {
+        msg.className = 'alert alert-warning small py-2 mb-2';
+        msg.textContent = 'Agregue al menos un producto.';
+        msg.classList.remove('d-none');
+        return;
+      }
+
+      const res = await fetch('/api/quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          id_cliente: document.getElementById('selectCliente').value,
+          tipo_tarifa: getTarifa(),
+          items: items.map(i => ({ id_producto: i.id_producto, cantidad: i.cantidad }))
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        msg.className = 'alert alert-success small py-2 mb-2';
+        msg.textContent = `Cotización ${data.quote.codigo_cotizacion} guardada.`;
+        msg.classList.remove('d-none');
+        const btnPdf = document.getElementById('btnDescargarPdf');
+        btnPdf.href = `/quotes/${data.quote.id_cotizacion}/pdf`;
+        btnPdf.classList.remove('d-none');
+      } else {
+        msg.className = 'alert alert-danger small py-2 mb-2';
+        msg.textContent = data.message;
+        msg.classList.remove('d-none');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (document.getElementById('selectProducto').options.length > 0) {
+        agregarItem();
+      }
+    });
+  </script>
+</body>
+</html>

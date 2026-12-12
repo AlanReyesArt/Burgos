@@ -1,0 +1,30 @@
+<aside class="col-md-2 d-none d-md-flex flex-column app-sidebar">
+  <div class="app-brand">
+    <p class="app-brand-title">Burgos &amp; Gutiérrez</p>
+    <span class="app-brand-sub">Sistema Comercial S.A.C.</span>
+  </div>
+
+  <nav class="flex-grow-1">
+    <a href="/reports" class="app-nav-link <%= active === 'reports' ? 'active' : '' %>">
+      <i class="bi bi-bar-chart-line"></i> Resumen y Reportes
+    </a>
+    <a href="/inventory" class="app-nav-link <%= active === 'inventory' ? 'active' : '' %>">
+      <i class="bi bi-boxes"></i> Inventario y Stock
+    </a>
+    <a href="/quotes/create" class="app-nav-link <%= active === 'quotes' ? 'active' : '' %>">
+      <i class="bi bi-file-earmark-text"></i> Cotizaciones
+    </a>
+  </nav>
+
+  <div class="pt-3 border-top border-secondary border-opacity-25">
+    <% if (user) { %>
+      <div class="px-2 mb-2">
+        <div class="small fw-semibold text-white text-truncate"><%= user.name %></div>
+        <div class="small text-secondary" style="font-size: 0.75rem;"><%= user.roleName %></div>
+      </div>
+    <% } %>
+    <a href="/auth/logout" class="app-nav-link text-danger-emphasis">
+      <i class="bi bi-box-arrow-left"></i> Cerrar sesión
+    </a>
+  </div>
+</aside>

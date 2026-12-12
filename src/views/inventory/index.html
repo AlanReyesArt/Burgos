@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Inventario - Burgos & Gutiérrez S.A.C.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .sidebar { background: #1e3a8a; min-height: 100vh; color: white; }
+    .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 20px; display: block; border-radius: 6px; }
+    .sidebar a:hover, .sidebar a.active { background: #1d4ed8; color: white; }
+    .card-stat { border-left: 4px solid #2563eb; }
+    .badge-alert { background-color: #ef4444; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Barra lateral de navegación -->
+      <nav class="col-md-2 d-none d-md-block sidebar py-4">
+        <div class="text-center mb-4">
+          <h5 class="fw-bold text-white">BURGOS & GUTIÉRREZ</h5>
+          <span class="badge bg-primary">Gestión Operativa</span>
+        </div>
+        <ul class="nav flex-column">
+          <li class="nav-item mb-2"><a href="/dashboard"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+          <li class="nav-item mb-2"><a href="/inventory" class="active"><i class="bi bi-box-seam me-2"></i> Inventario & Stock</a></li>
+          <li class="nav-item mb-2"><a href="/quotes/create"><i class="bi bi-receipt me-2"></i> Nueva Cotización</a></li>
+          <li class="nav-item mb-2"><a href="/reports"><i class="bi bi-graph-up me-2"></i> Reportes Analíticos</a></li>
+          <li class="nav-item mt-4"><a href="/auth/logout" class="text-danger"><i class="bi bi-box-arrow-left me-2"></i> Cerrar Sesión</a></li>
+        </ul>
+      </nav>
+
+      <!-- Contenido Principal -->
+      <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h3 fw-bold text-dark">Control de Inventario y Catálogo de Productos</h1>
+          <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="/reports/inventory/excel" class="btn btn-outline-success me-2">
+              <i class="bi bi-file-earmark-excel me-1"></i> Exportar a Excel
+            </a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalIngreso">
+              <i class="bi bi-plus-circle me-1"></i> Entrada de Mercadería
+            </button>
+          </div>
+        </div>
+
+        <!-- Alertas de Stock Mínimo -->
+        <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+          <div>
+            <strong>Alerta de Reposición Urgente:</strong> Se detectaron productos cuyo stock físico es igual o menor al umbral mínimo permitido.
+          </div>
+        </div>
+
+        <!-- Tabla de Inventario -->
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+              <div class="col-md-6">
+                <input type="text" class="form-control" placeholder="Buscar por código de producto o descripción...">
+              </div>
+              <div class="col-md-3">
+                <select class="form-select">
+                  <option selected>Todas las categorías</option>
+                  <option>Abarrotes y Granos</option>
+                  <option>Aceites y Grasas</option>
+                  <option>Lácteos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Categoría</th>
+                    <th>Stock Actual</th>
+                    <th>Stock Mínimo</th>
+                    <th>Precio Minorista</th>
+                    <th>Precio Mayorista</th>
+                    <th>Estado Stock</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge bg-secondary">AB-001</span></td>
+                    <td><strong>Arroz Extra Costeño Saco 50kg</strong></td>
+                    <td>Abarrotes</td>
+                    <td><span class="fs-6 fw-bold">45</span> SACO</td>
+                    <td>10</td>
+                    <td>S/ 185.00</td>
+                    <td><strong class="text-primary">S/ 172.00</strong></td>
+                    <td><span class="badge bg-success">Abastecido</span></td>
+                    <td class="text-center"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button></td>
+                  </tr>
+                  <tr class="table-danger">
+                    <td><span class="badge bg-secondary">AC-002</span></td>
+                    <td><strong>Aceite Cil Vegetal 1 Litro (Caja 12 und)</strong></td>
+                    <td>Aceites</td>
+                    <td><span class="fs-6 fw-bold text-danger">4</span> CAJA</td>
+                    <td>10</td>
+                    <td>S/ 85.00</td>
+                    <td><strong class="text-primary">S/ 78.00</strong></td>
+                    <td><span class="badge bg-danger">Bajo Stock</span></td>
+                    <td class="text-center"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-in-down"></i> Reponer</button></td>
+                  </tr>
+                  <tr class="table-danger">
+                    <td><span class="badge bg-secondary">LA-002</span></td>
+                    <td><strong>Leche Gloria Roja 400g (Plancha 24 und)</strong></td>
+                    <td>Lácteos</td>
+                    <td><span class="fs-6 fw-bold text-danger">3</span> PLANCHA</td>
+                    <td>10</td>
+                    <td>S/ 105.00</td>
+                    <td><strong class="text-primary">S/ 96.00</strong></td>
+                    <td><span class="badge bg-danger">Bajo Stock</span></td>
+                    <td class="text-center"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-in-down"></i> Reponer</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

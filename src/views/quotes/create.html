@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nueva Cotización - Burgos & Gutiérrez S.A.C.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .sidebar { background: #1e3a8a; min-height: 100vh; color: white; }
+    .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 20px; display: block; border-radius: 6px; }
+    .sidebar a:hover, .sidebar a.active { background: #1d4ed8; color: white; }
+    .card-total { background: #eff6ff; border: 1px solid #bfdbfe; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-2 d-none d-md-block sidebar py-4">
+        <div class="text-center mb-4">
+          <h5 class="fw-bold text-white">BURGOS & GUTIÉRREZ</h5>
+          <span class="badge bg-primary">Gestión Operativa</span>
+        </div>
+        <ul class="nav flex-column">
+          <li class="nav-item mb-2"><a href="#"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+          <li class="nav-item mb-2"><a href="../inventory/index.html"><i class="bi bi-box-seam me-2"></i> Inventario & Stock</a></li>
+          <li class="nav-item mb-2"><a href="#" class="active"><i class="bi bi-receipt me-2"></i> Nueva Cotización</a></li>
+          <li class="nav-item mb-2"><a href="../reports/dashboard.html"><i class="bi bi-graph-up me-2"></i> Reportes Analíticos</a></li>
+        </ul>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+        <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+          <h1 class="h3 fw-bold text-dark">Emisión de Cotizaciones con Precios Diferenciados</h1>
+          <span class="badge bg-info text-dark fs-6">Correlativo: COT-2026-0042</span>
+        </div>
+
+        <div class="row">
+          <!-- Datos del Cliente y Tarifa -->
+          <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-white py-3">
+                <h6 class="m-0 fw-bold text-primary"><i class="bi bi-person-badge me-2"></i> Datos del Cliente y Selección de Tarifa</h6>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Cliente Seleccionado:</label>
+                    <select class="form-select" id="selectCliente">
+                      <option selected>Juan Pérez Mendoza (Bodega La Esquina) - RUC: 20481235671</option>
+                      <option>Comercial Distribuidora Norte S.A.C. - RUC: 20601245892</option>
+                      <option>María Carmen Rodríguez - DNI: 72341908</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Régimen Tarifario Aplicado:</label>
+                    <div class="btn-group w-100" role="group">
+                      <input type="radio" class="btn-check" name="tarifa" id="tarifaMayorista" checked>
+                      <label class="btn btn-outline-primary fw-bold" for="tarifaMayorista">
+                        <i class="bi bi-box-seam-fill me-1"></i> TARIFA MAYORISTA
+                      </label>
+                      <input type="radio" class="btn-check" name="tarifa" id="tarifaMinorista">
+                      <label class="btn btn-outline-secondary" for="tarifaMinorista">
+                        <i class="bi bi-person me-1"></i> Minorista
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de Ítems Cotizados -->
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-primary"><i class="bi bi-cart-check me-2"></i> Detalle de Mercadería Cotizada</h6>
+                <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Agregar Producto</button>
+              </div>
+              <div class="card-body p-0">
+                <table class="table align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Código</th>
+                      <th>Producto</th>
+                      <th style="width: 100px;">Cantidad</th>
+                      <th>Precio Unit. (Mayorista)</th>
+                      <th>Subtotal</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge bg-secondary">AB-001</span></td>
+                      <td>Arroz Extra Costeño Saco 50kg</td>
+                      <td><input type="number" class="form-control form-control-sm text-center" value="10"></td>
+                      <td>S/ 172.00 <span class="badge bg-success-subtle text-success ms-1">Mayorista</span></td>
+                      <td class="fw-bold">S/ 1,720.00</td>
+                      <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-secondary">AC-001</span></td>
+                      <td>Aceite Primor Clásico 900ml (Caja 12 und)</td>
+                      <td><input type="number" class="form-control form-control-sm text-center" value="5"></td>
+                      <td>S/ 91.00 <span class="badge bg-success-subtle text-success ms-1">Mayorista</span></td>
+                      <td class="fw-bold">S/ 455.00</td>
+                      <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge bg-secondary">LA-001</span></td>
+                      <td>Leche Gloria Azul 400g (Plancha 24 und)</td>
+                      <td><input type="number" class="form-control form-control-sm text-center" value="8"></td>
+                      <td>S/ 95.00 <span class="badge bg-success-subtle text-success ms-1">Mayorista</span></td>
+                      <td class="fw-bold">S/ 760.00</td>
+                      <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumen de Liquidación -->
+          <div class="col-md-4">
+            <div class="card shadow-sm border-0 card-total mb-4">
+              <div class="card-body p-4">
+                <h5 class="fw-bold text-dark mb-4">Resumen Económico</h5>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Subtotal Base:</span>
+                  <span class="fw-bold text-dark">S/ 2,487.29</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">I.G.V. (18%):</span>
+                  <span class="fw-bold text-dark">S/ 447.71</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                  <span class="fs-5 fw-bold text-primary">TOTAL GENERAL:</span>
+                  <span class="fs-4 fw-bold text-primary">S/ 2,935.00</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button class="btn btn-primary btn-lg fw-bold">
+                    <i class="bi bi-check-circle me-1"></i> Guardar Cotización
+                  </button>
+                  <button class="btn btn-danger btn-lg fw-bold">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Generar y Descargar PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
